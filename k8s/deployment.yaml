@@ -12,8 +12,12 @@ spec:
   template:
     metadata:
       labels: {app: sistema-api}
-    spec:
+        spec:
       automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: api
           image: sistema-api:1.0
