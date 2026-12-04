@@ -92,7 +92,12 @@ try {
     $conn->commit();
 
     http_response_code(201);
-    echo json_encode([
+    header("Content-Type: application/json; charset=UTF-8");
+header("X-Content-Type-Options: nosniff");
+
+// Respuesta JSON, no HTML. Se mantiene la codificacion JSON_HEX.
+// nosemgrep: php.lang.security.injection.echoed-request.echoed-request
+echo json_encode([
         "success" => true,
         "message" => "¡Compra registrada exitosamente!",
         "orderId" => "#ORD-" . (1000 + $order_id),

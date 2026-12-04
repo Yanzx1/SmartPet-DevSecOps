@@ -12,10 +12,22 @@ php_bin = shutil.which(a.php)
 if php_bin is None:
     p.error('Ejecutable PHP no encontrado')
 a.php = str(pathlib.Path(php_bin).resolve())
+rutas_permitidas = [
+    pathlib.Path("C:/xampp/php/php.exe").resolve()
+] if os.name == "nt" else [
+    pathlib.Path("/usr/bin/php").resolve(),
+    pathlib.Path("/usr/local/bin/php").resolve()
+]
+
+if pathlib.Path(a.php).resolve() not in rutas_permitidas:
+    p.error("Ejecutable PHP fuera de las rutas permitidas")
+
 php_bin = a.php
 phpfiles=sorted(root.rglob('*.php')); syntax=[]; errors=0
 for f in phpfiles:
  try:
+  # CLI local: ejecutable permitido, argumentos separados y shell=False.
+  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-tainted-env-args.dangerous-subprocess-use-tainted-env-args
   r=subprocess.run([php_bin,'-l',str(f)],shell=False,capture_output=True,text=True,encoding='utf-8',errors='replace');syntax.append(str(f.relative_to(root))+' | '+r.stdout+r.stderr);errors+=r.returncode!=0
  except OSError as e:syntax.append(str(e));errors+=1
 (a.out/'php-lint.txt').write_text(''.join(syntax)+f'Archivos: {len(phpfiles)}; errores: {errors}\n',encoding='utf-8');status['php-lint']=int(errors>0);print('PHP lint:',len(phpfiles),'archivos;',errors,'errores')
