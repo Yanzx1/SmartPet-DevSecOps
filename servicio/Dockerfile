@@ -1,4 +1,10 @@
 FROM php:8.4-cli-bookworm@sha256:93a0fed307238c5645ccff9d4b87625bd5b96fdfa987e243dab531fd6140bac8
+# Actualizar paquetes vulnerables detectados por Trivy
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends --only-upgrade \
+        libpam-modules libpam-modules-bin libpam-runtime \
+        libpam0g libzstd1 linux-libc-dev zlib1g && \
+    rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY app/ ./app/
 COPY seed/ ./seed/
