@@ -1,3 +1,4 @@
+import shutil
 import argparse, pathlib, re, subprocess, sys, os, json
 here=pathlib.Path(__file__).resolve().parent
 p=argparse.ArgumentParser();p.add_argument('--target',type=pathlib.Path,default=here.parent);p.add_argument('--php',default=os.getenv('PHP','php'));p.add_argument('--node',default='node');p.add_argument('--out',type=pathlib.Path,default=here/'resultados');p.add_argument('--real',action='store_true');p.add_argument('--wp-load',default='C:/xampp/htdocs/wordpress/wp-load.php');a=p.parse_args();root=a.target.resolve();a.out.mkdir(parents=True,exist_ok=True)
@@ -7,10 +8,15 @@ def run(name,args):
   r=subprocess.run([str(x) for x in args],cwd=root,capture_output=True,text=True,encoding='utf-8',errors='replace');code=r.returncode;log=r.stdout+r.stderr
  except OSError as e:code=127;log=str(e)
  (a.out/(name+'.txt')).write_text(log,encoding='utf-8');print(name, 'PASS' if code==0 else 'FAIL',f'({code})');status[name]=code;return log
+php_bin = shutil.which(a.php)
+if php_bin is None:
+    p.error('Ejecutable PHP no encontrado')
+a.php = str(pathlib.Path(php_bin).resolve())
+php_bin = a.php
 phpfiles=sorted(root.rglob('*.php')); syntax=[]; errors=0
 for f in phpfiles:
  try:
-  r=subprocess.run([a.php,'-l',str(f)],capture_output=True,text=True,encoding='utf-8',errors='replace');syntax.append(str(f.relative_to(root))+' | '+r.stdout+r.stderr);errors+=r.returncode!=0
+  r=subprocess.run([php_bin,'-l',str(f)],shell=False,capture_output=True,text=True,encoding='utf-8',errors='replace');syntax.append(str(f.relative_to(root))+' | '+r.stdout+r.stderr);errors+=r.returncode!=0
  except OSError as e:syntax.append(str(e));errors+=1
 (a.out/'php-lint.txt').write_text(''.join(syntax)+f'Archivos: {len(phpfiles)}; errores: {errors}\n',encoding='utf-8');status['php-lint']=int(errors>0);print('PHP lint:',len(phpfiles),'archivos;',errors,'errores')
 run('js-lint',[a.node,'--check',root/'assets/petbot.js'])

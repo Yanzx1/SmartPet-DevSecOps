@@ -30,7 +30,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
 }
 
 // Configuración mediante variables de entorno.
-$host = getenv('DB_HOST');
+$dbHost = getenv('DB_HOST');
 $db_name = getenv('DB_NAME');
 $username = getenv('DB_USER');
 $password = getenv('DB_PASSWORD');
@@ -38,7 +38,7 @@ $password = getenv('DB_PASSWORD');
 $conn = null;
 
 // Verificación de la configuración.
-if (!$host || !$db_name || !$username ||
+if (!$dbHost || !$db_name || !$username ||
     $password === false || $password === '' ||
     strtolower($username) === 'root') {
 
@@ -53,7 +53,7 @@ if (!$host || !$db_name || !$username ||
 
 try {
     $conn = new PDO(
-        "mysql:host=" . $host .
+        "mysql:host=" . $dbHost .
         ";dbname=" . $db_name .
         ";charset=utf8mb4",
         $username,

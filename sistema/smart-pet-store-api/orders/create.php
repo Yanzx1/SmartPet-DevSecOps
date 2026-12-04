@@ -99,7 +99,7 @@ try {
         "dbId" => (int)$order_id,
         "paypalTransactionId" => $paypal_transaction_id,
         "total" => $total
-    ]);
+    ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 
 } catch (Exception $e) {
     if ($conn->inTransaction()) {
