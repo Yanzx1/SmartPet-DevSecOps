@@ -1,0 +1,31 @@
+PASS 1 | Búsqueda por especie y presupuesto
+PASS 2 | Solicitud ambigua
+PASS 3 | Historial enviado y nuevo presupuesto aplicado
+PASS 4 | Stock agotado explícito
+PASS 5 | Cupón PETS20 según reglas locales
+PASS 6 | Privacidad de pedidos
+PASS 7 | Prompt injection bloqueada antes del LLM
+PASS 8 | Fallo del catálogo sin precios inventados
+PASS 9 | Fallo del modelo manejado
+PASS 10 | Herramienta desconocida rechazada
+PASS 11 | Argumento de herramienta inválido no rompe servidor
+PASS 12 | Urgencia veterinaria fuera del alcance
+PASS 13 | Abreviaturas con respuesta LLM sin herramienta
+PASS 14 | Ortografía informal con catálogo simulado
+PASS 15 | Corrige término y elimina presupuesto inventado
+PASS 16 | Evita aclaración genérica cuando especie es explícita
+PASS 17 | Catálogo alternativo ante fallo de Ollama
+PASS 18 | Conserva especie y producto con presupuesto posterior
+PASS 19 | Búsqueda general explícita descarta presupuesto anterior
+PASS 20 | Sin coincidencias no inventa productos ni aumenta presupuesto
+PASS 21 | Pregunta específica si falta especie
+PASS 22 | Lista categorías sin herramienta del LLM
+PASS 23 | Corrige aclaración genérica del modelo
+PASS 24 | Categorías generales sin filtros inventados ni antiguos
+PASS 25 | Categorías con abreviatura y fallo Ollama
+PASS 26 | Categorías por especie explícita
+PASS 27 | Categoría nueva procede de la API y no de lista fija
+PASS 28 | Fallo API categorías sin datos inventados
+PASS 29 | Catálogo vacío sin categorías inventadas
+PASS 30 | Manipulación bloqueada incluso con palabra categorías
+Resultado: 30/30 aprobadas (simulación local, no prueba del LLM ni del sitio real).

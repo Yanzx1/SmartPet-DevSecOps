@@ -1,0 +1,50 @@
+name: devsecops
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  controles-de-codigo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Secretos (Gitleaks)
+        run: bash scripts/controles.sh secretos
+      - name: SAST (Semgrep)
+        run: bash scripts/controles.sh sast
+      - name: SCA y configuración (Trivy)
+        run: bash scripts/controles.sh sca
+      - name: Políticas (Conftest)
+        run: bash scripts/controles.sh politicas
+  imagen:
+    needs: controles-de-codigo
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Construir imagen
+        run: |
+          docker build -t sistema-api:1.0 servicio
+          docker save -o sistema-api.tar sistema-api:1.0
+      - name: Escaneo de imagen (Trivy)
+        run: bash scripts/controles.sh imagen
+      - name: Prueba de humo
+        env:
+          CI_KEY: ${{ secrets.API_KEY_CI }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then API_KEY=$(openssl rand -hex 24); else API_KEY=${CI_KEY:?Configura API_KEY_CI}; fi
+          export API_KEY
+          docker run -d --name api -p 127.0.0.1:8000:8000 --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges -e API_KEY sistema-api:1.0
+          bash scripts/humo.sh
+      - name: SBOM (CycloneDX)
+        run: bash scripts/controles.sh sbom
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: sbom
+          path: sbom.cdx.json

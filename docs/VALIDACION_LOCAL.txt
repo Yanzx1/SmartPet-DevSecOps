@@ -1,0 +1,9 @@
+Prueba ejecutada en el entorno de preparación, PHP 8.4.24 CLI, sin Docker ni Kubernetes.
+Sintaxis PHP main.php y catalogo.php: sin errores.
+/health: 200, {"estado":"ok"}
+/api/resumen sin clave: 401
+/api/resumen con clave de prueba: 200, total_registros=4
+/api/productos?especie=perro&terminos=alimento&presupuesto_max=25: 200, Alimento perro adulto, precio 20, stock 4; se excluyeron los productos no coincidentes.
+/metrics: contador de solicitudes por ruta y código (incluye 401 y 200).
+Log de aplicación: JSON con fecha, nivel, ruta, código, mensaje e instancia.
+Pendiente: Docker, Podman, Gitleaks, Semgrep, Trivy, Conftest, GitHub Actions, SBOM y Kubernetes en entorno real. No hay resultados fabricados.

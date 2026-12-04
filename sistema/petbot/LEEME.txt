@@ -1,0 +1,44 @@
+SMARTPET – PETBOT IA 2.1
+Instalación local en XAMPP (Windows)
+
+1. Respalda C:\xampp\htdocs\wordpress y exporta su BD desde phpMyAdmin.
+   Para el laboratorio, usa un duplicado aislado (archivos + base de datos del sitio y del API). No trabajes sobre producción. Este plugin no modifica la base de datos de productos ni el tema.
+2. Comprueba Apache y MySQL y abre http://localhost/wordpress/.
+   Abre también http://localhost/smart-pet-store-api/products/list.php . Debe devolver un arreglo JSON de productos con id, name, price y stock. Si falla, restaura o inicia la API original (no viene en el ZIP de WordPress recibido).
+3. En http://localhost/wordpress/wp-admin/ abre Plugins > Añadir nuevo plugin > Subir plugin, selecciona smartpet-petbot.zip, Instalar ahora y Activar.
+   Alternativa: extrae smartpet-petbot dentro de C:\xampp\htdocs\wordpress\wp-content\plugins\ y actívalo en Plugins.
+4. Instala Ollama desde https://ollama.com/download/windows. En CMD ejecuta:
+   ollama pull qwen3:4b-instruct
+   ollama list
+   Ollama debe estar en ejecución. Verifica http://127.0.0.1:11434/api/tags en el navegador.
+   Si no está activo, ejecuta ollama serve en CMD (si indica que el puerto ya está ocupado, comprueba /api/tags).
+5. Regresa a SmartPet, actualiza con Ctrl+F5 y abre PetBot IA. Prueba: «Busco alimento para perro por menos de 25 dólares». Luego «¿Tienes algo más barato?».
+6. Si no aparece: confirma que el tema activo es SmartPet Theme; verifica consola F12 y desactiva temporalmente caché/minificación si existe. No borres el chatbot original. Al desactivar el plugin reaparece el anterior tras recargar.
+
+CONFIGURACIÓN OPCIONAL EN APACHE
+Con Ollama local no necesitas clave de API. Por defecto el modelo es qwen3:4b-instruct y el catálogo apunta al endpoint original. Para cambiar parámetros, abre C:\xampp\apache\conf\httpd.conf desde XAMPP > Apache > Config. Con mod_env habilitado, agrega al final (ajusta según tu instalación):
+   SetEnv SMARTPET_LLM_PROVIDER ollama
+   SetEnv SMARTPET_LLM_MODEL qwen3:4b-instruct
+   SetEnv SMARTPET_CATALOG_URL http://localhost/smart-pet-store-api/products/list.php
+Reinicia Apache. Si pruebas una copia del backend, ajusta la URL a su API de prueba. El frontend Angular original usa una URL fija de catálogo y base /wordpress/; si cambias el nombre de la carpeta de WordPress tendrás que adaptar su base y enlaces; la alternativa más simple es restaurar el duplicado en un entorno separado que conserve /wordpress/.
+
+Alternativa OpenAI (requiere cuenta API con facturación; no es ChatGPT Plus ni un periodo de prueba):
+   SetEnv SMARTPET_LLM_PROVIDER openai
+   SetEnv SMARTPET_LLM_MODEL gpt-4o-mini
+   SetEnv SMARTPET_OPENAI_API_KEY "TU_CLAVE_REAL"
+No publiques la clave, no la pongas en JavaScript ni compartas httpd.conf con ella. Reinicia Apache. El proveedor recibirá preguntas y un historial corto; informa al usuario y no envíes información sensible. Configura la clave solo en el equipo servidor.
+
+Si el modelo local tarda mucho, considera otro modelo compatible con herramientas o el proveedor alternativo. Los productos se obtienen en cada búsqueda; los cupones reproducen las reglas del carrito de esta versión y deben sincronizarse si cambian. La comparación se hace mediante las tarjetas de producto. El agente no modifica el carrito ni finaliza pagos. El historial vive en memoria del navegador hasta recargar o pulsar Nueva conversación.
+
+NOTA: el ZIP de WordPress aportado no incluye un volcado SQL ni el backend smart-pet-store-api. No es una copia completa autónoma. Se entrega el plugin para instalar en la copia funcional existente. No se ejecutaron pruebas contra tu XAMPP ni contra un LLM real. Las pruebas PHP simuladas son reproducibles en el paquete técnico.
+
+ACTUALIZACIÓN 2.1.0
+Sube el ZIP 2.1.0 desde Plugins > Añadir nuevo > Subir plugin y acepta sustituir la versión anterior. Si WordPress no permite reemplazarlo, desactiva el plugin y sustituye manualmente su carpeta en wp-content/plugins (respalda la anterior fuera de plugins). Activa de nuevo y recarga con Ctrl+F5. No reinstales Ollama ni cambies la base de datos.
+Se añadió normalización de abreviaturas y errores comunes, recuperación de búsquedas cuando el LLM omite la llamada a herramienta, y corrección de filtros explícitos. Si no hay coincidencias se informa sin inventar productos ni presupuesto. La búsqueda sigue dependiendo de que el catálogo real identifique la especie en el nombre, descripción o categoría. No se garantiza interpretar todas las expresiones o errores posibles.
+Pruebas CLI con datos sintéticos: php tests/pruebas.php agent.php (desde la carpeta del plugin). Las pruebas no sustituyen las pruebas en tu WordPress con Ollama y el catálogo real.
+
+ACTUALIZACIÓN 2.3.0
+Instala smartpet-petbot-2.3.0.zip sustituyendo el plugin previo. Añade listar_categorias: consulta la API, agrupa por category y cuenta productos y productos con stock; no inventa categorías. Incluye botón rápido y recuperación de consultas explícitas si Ollama omite la herramienta. En F12 > Network > admin-ajax.php > Response, los campos tool y tool_origin de las respuestas de categorías indican listar_categorias y llm o local_fallback. llm indica que el modelo seleccionó la herramienta; local_fallback indica recuperación local. Estos campos no son una prueba del catálogo real hasta verificarlos en tu XAMPP.
+
+AUDITORÍA LABORATORIO 2
+Consultar auditoria/README.md. El pipeline local no requiere WordPress ni Ollama; la evaluación real sí.
