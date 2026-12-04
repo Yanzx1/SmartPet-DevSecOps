@@ -1,4 +1,4 @@
-FROM php:8.4-cli-bookworm@sha256:93a0fed307238c5645ccff9d4b87625bd5b96fdfa987e243dab531fd6140bac8
+FROM php:8.6-cli-bookworm@sha256:2f60422782f43c2c09507de56c8e9085aebcde8c8316b32332520383802115c4
 # Actualizar paquetes vulnerables detectados por Trivy
 RUN apt-get update && \
     apt-get install -y --no-install-recommends --only-upgrade \
